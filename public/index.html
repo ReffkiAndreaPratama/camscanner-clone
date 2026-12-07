@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>CamScan Clone · Pemindai Dokumen</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="logo" aria-hidden="true">▤</span><span>CamScan <b>Clone</b></span></div>
+    <input id="docTitle" class="doc-title" value="Dokumen Saya" spellcheck="false" aria-label="Judul dokumen">
+    <div class="top-actions">
+      <button id="btnExport" class="btn primary" disabled>⤓ Ekspor PDF</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <label class="btn add-btn">
+        <span>＋ Ambil / Pilih Gambar</span>
+        <input id="fileInput" type="file" accept="image/*" capture="environment" multiple hidden>
+      </label>
+      <p id="emptyHint" class="hint">Belum ada halaman.<br>Tambahkan gambar untuk mulai memindai.</p>
+      <ol id="pageList" class="page-list"></ol>
+    </aside>
+
+    <main class="editor">
+      <div class="toolbar">
+        <div class="group">
+          <button id="btnRotateL" class="btn icon" title="Putar kiri" disabled>⟲</button>
+          <button id="btnRotateR" class="btn icon" title="Putar kanan" disabled>⟳</button>
+          <button id="btnResetCorners" class="btn icon" title="Reset crop" disabled>⛶</button>
+        </div>
+        <div class="group" id="filterGroup">
+          <button class="btn filter" data-filter="original" disabled>Asli</button>
+          <button class="btn filter" data-filter="magic" disabled>Magic</button>
+          <button class="btn filter" data-filter="gray" disabled>Abu</button>
+          <button class="btn filter" data-filter="bw" disabled>H/P</button>
+        </div>
+        <div class="group sliders">
+          <label class="slider" title="Kecerahan">☀ <input id="brightness" type="range" min="-50" max="50" value="0" disabled></label>
+          <label class="slider" title="Kontras">◐ <input id="contrast" type="range" min="-50" max="50" value="0" disabled></label>
+        </div>
+      </div>
+
+      <div id="stage" class="stage">
+        <canvas id="canvas" hidden></canvas>
+        <div id="stageEmpty" class="stage-empty">
+          <div class="stage-empty-icon" aria-hidden="true">▤</div>
+          <p>Belum ada halaman dipilih</p>
+          <p class="hint">Tambahkan gambar, lalu atur sudut crop di sini.</p>
+        </div>
+      </div>
+
+      <div class="footerbar">
+        <button id="btnToggleView" class="btn" disabled>👁 Lihat hasil</button>
+        <span id="status" class="status"></span>
+      </div>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
