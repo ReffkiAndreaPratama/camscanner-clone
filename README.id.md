@@ -9,12 +9,18 @@ dependency eksternal - cukup standard library Python dan HTML/CSS/JS biasa.
 
 ## Fitur
 
-- Tambah halaman dari file gambar, kamera (di HP), drag & drop, atau paste clipboard
+- Tambah halaman dari file gambar, scan kamera langsung, drag & drop, atau paste clipboard
+- Deteksi tepi dokumen otomatis dengan [OpenCV.js](https://docs.opencv.org/) + [jscanify](https://github.com/ColonelParrot/jscanify)
+- OCR teks dengan [Tesseract.js](https://github.com/naptha/tesseract.js) (Bahasa Indonesia + Inggris, bisa dipilih), lengkap dengan progress, salin ke clipboard, ekspor TXT dan DOCX asli
+- Zoom & geser canvas (scroll, tombol, drag) dengan tombol reset ke ukuran layar
+- Duplikat halaman, mode gelap (tersimpan di browser), filter dan urutan per halaman
+  - data bahasa OCR diunduh sekali dari CDN Tesseract saat pertama dipakai (sisa aplikasi tetap offline)
 - Crop empat sudut dengan koreksi perspektif langsung (homografi penuh, sampling bilinear)
-- Filter scan: Asli, Magic color (white balance otomatis), Grayscale, Hitam/Putih (threshold Otsu)
+- Filter scan: Asli, Magic (white balance otomatis), Grayscale, Hitam/Putih (threshold Otsu), Perjelas (sharpen)
+- Hapus bayangan (perataan pencahayaan)
 - Slider kecerahan dan kontras
 - Putar halaman, ubah urutan, hapus
-- Ekspor PDF multi-halaman (ukuran A4, tiap halaman ditanam sebagai JPEG)
+- Ekspor PDF multi-halaman (A4) atau halaman aktif sebagai JPG
 - Layout responsif, jalan di browser desktop maupun HP
 - UI berbahasa Indonesia
 
@@ -70,7 +76,8 @@ camscanner-clone/
 ├── public/
 │   ├── index.html
 │   ├── styles.css
-│   └── app.js             # crop, filter, ekspor PDF
+│   ├── app.js             # scan kamera, crop, filter, OCR, ekspor PDF
+│   └── vendor/            # OpenCV.js + jscanify + Tesseract.js (library publik, disimpan lokal)
 ├── Start-CamScanner.bat
 ├── Start-CamScanner.ps1
 └── Test-CamScanner.ps1

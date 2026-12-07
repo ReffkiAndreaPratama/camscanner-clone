@@ -16,3 +16,15 @@ First public release.
 - Rotate, reorder and delete pages; multi-page A4 PDF export.
 - Local static server (`server.py`, stdlib only) with LAN mode for the phone.
 - Self test (`Test-CamScanner.ps1`) and GitHub Actions CI.
+## 1.1.0 - 2026-12-06
+
+### Added
+
+- Live camera scan with automatic document edge detection (OpenCV.js + jscanify, stored locally in `public/vendor/`).
+- OCR with Tesseract.js (Indonesian + English): progress bar, copy to clipboard, TXT export.
+- Sharpen filter and shadow removal (illumination flattening).
+- Export the active page as JPG (in addition to the multi-page PDF).
+
+### Changed
+
+- READMEs document the new features and the one-time OCR language data download.

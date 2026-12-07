@@ -10,12 +10,18 @@ dependencies - just Python's standard library and plain HTML/CSS/JS.
 
 ## Features
 
-- Add pages from image files, camera capture (on mobile), drag & drop, or clipboard paste
+- Add pages from image files, live camera scan, drag & drop, or clipboard paste
+- Automatic document edge detection powered by [OpenCV.js](https://docs.opencv.org/) + [jscanify](https://github.com/ColonelParrot/jscanify)
+- OCR text recognition with [Tesseract.js](https://github.com/naptha/tesseract.js) (Indonesian + English, selectable), with progress, copy-to-clipboard, TXT and real DOCX export
+- Zoom and pan canvas (mouse wheel, buttons, drag) with fit-to-screen reset
+- Duplicate pages, dark mode (persisted), per-page filtering and reordering
+  - the OCR language data is downloaded once from the Tesseract CDN on first use (the rest of the app stays offline)
 - Four-corner crop with live perspective correction (full homography, bilinear sampling)
-- Scan filters: Original, Magic color (auto white balance), Grayscale, Black & White (Otsu threshold)
+- Scan filters: Original, Magic color (auto white balance), Grayscale, Black & White (Otsu threshold), Sharpen
+- Shadow removal (illumination flattening)
 - Brightness and contrast sliders
 - Rotate pages, reorder, delete
-- Multi-page PDF export (A4, each page embedded as JPEG)
+- Export multi-page PDF (A4) or the active page as JPG
 - Responsive layout, works on desktop and phone browsers
 - Indonesian UI
 
@@ -63,7 +69,8 @@ camscanner-clone/
 ├── public/
 │   ├── index.html
 │   ├── styles.css
-│   └── app.js             # crop, filters, PDF export
+│   ├── app.js             # camera scan, crop, filters, OCR, PDF export
+│   └── vendor/            # OpenCV.js + jscanify + Tesseract.js (public libraries, stored locally)
 ├── Start-CamScanner.bat
 ├── Start-CamScanner.ps1
 └── Test-CamScanner.ps1
