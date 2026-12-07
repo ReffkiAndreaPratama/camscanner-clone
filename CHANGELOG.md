@@ -16,6 +16,15 @@ First public release.
 - Rotate, reorder and delete pages; multi-page A4 PDF export.
 - Local static server (`server.py`, stdlib only) with LAN mode for the phone.
 - Self test (`Test-CamScanner.ps1`) and GitHub Actions CI.
+## 1.2.0 - 2026-12-06
+
+### Added
+
+- Undo / redo for page edits (buttons + Ctrl+Z / Ctrl+Y).
+- Print the document (button + Ctrl+P).
+- Export every page as JPG inside a ZIP.
+- Show the OCR text boxes on a page.
+
 ## 1.1.0 - 2026-12-06
 
 ### Added

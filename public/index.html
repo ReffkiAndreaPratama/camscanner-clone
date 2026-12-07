@@ -64,6 +64,10 @@
       <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"/></symbol>
       <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
       <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+      <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></symbol>
+      <symbol id="i-redo" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></symbol>
+      <symbol id="i-print" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6z"/></symbol>
+      <symbol id="i-boxes" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
     </defs>
   </svg>
 
@@ -77,9 +81,17 @@
       <input id="docTitle" class="doc-title" value="Dokumen Saya" spellcheck="false" aria-label="Judul dokumen">
     </div>
     <div class="top-actions">
+      <button id="btnUndo" class="btn icon" title="Urungkan (Ctrl+Z)" disabled><svg class="icon"><use href="#i-undo"/></svg></button>
+      <button id="btnRedo" class="btn icon" title="Ulangi (Ctrl+Y)" disabled><svg class="icon"><use href="#i-redo"/></svg></button>
       <button id="btnTheme" class="btn icon" title="Ganti tema terang/gelap"><svg class="icon"><use href="#i-moon"/></svg></button>
+      <button id="btnPrint" class="btn" disabled title="Cetak dokumen (Ctrl+P)">
+        <svg class="icon"><use href="#i-print"/></svg><span>Cetak</span>
+      </button>
       <button id="btnExportJpg" class="btn" disabled title="Ekspor halaman aktif sebagai JPG">
         <svg class="icon"><use href="#i-download"/></svg><span>JPG</span>
+      </button>
+      <button id="btnExportZip" class="btn" disabled title="Ekspor semua halaman sebagai JPG dalam ZIP">
+        <svg class="icon"><use href="#i-download"/></svg><span>ZIP</span>
       </button>
       <button id="btnExportDocx" class="btn" disabled title="Ekspor teks OCR sebagai dokumen Word (.docx)">
         <svg class="icon"><use href="#i-doc"/></svg><span>DOCX</span>
@@ -185,6 +197,7 @@
         <button id="btnCopyText" class="btn" disabled title="Salin teks hasil OCR ke clipboard">
           <svg class="icon"><use href="#i-doc"/></svg><span>Salin teks</span>
         </button>
+        <button id="btnBoxes" class="btn icon" disabled title="Tampilkan kotak teks hasil OCR"><svg class="icon"><use href="#i-boxes"/></svg></button>
         <span id="status" class="status"></span>
         <div id="ocrProgress" class="progress" hidden aria-hidden="true"><span id="ocrProgressFill"></span></div>
       </div>

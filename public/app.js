@@ -106,7 +106,87 @@ const state = {
   panX: 0,
   panY: 0,
   ocrLang: 'ind+eng',
+  showBoxes: false,
 };
+
+// Riwayat undo/redo berupa snapshot halaman (maksimal 10 langkah).
+const undoStack = [];
+const redoStack = [];
+const HISTORY_LIMIT = 10;
+
+function takeSnapshot() {
+  return {
+    pages: state.pages.map((page) => ({
+      id: page.id,
+      name: page.name,
+      source: page.source.toDataURL('image/png'),
+      corners: page.corners.map(([x, y]) => [x, y]),
+      filter: page.filter,
+      brightness: page.brightness,
+      contrast: page.contrast,
+      shadow: page.shadow,
+      ocrText: page.ocrText,
+      ocrWords: page.ocrWords,
+      ocrBoxes: page.ocrBoxes,
+      ocrBoxSize: page.ocrBoxSize,
+    })),
+    activeId: state.activeId,
+  };
+}
+
+function recordHistory() {
+  undoStack.push(takeSnapshot());
+  if (undoStack.length > HISTORY_LIMIT) undoStack.shift();
+  redoStack.length = 0;
+  updateHistoryButtons();
+}
+
+function updateHistoryButtons() {
+  const undo = $('#btnUndo');
+  const redo = $('#btnRedo');
+  if (undo) undo.disabled = undoStack.length === 0;
+  if (redo) redo.disabled = redoStack.length === 0;
+}
+
+async function restoreSnapshot(snapshot) {
+  const pages = [];
+  for (const item of snapshot.pages) {
+    const image = new Image();
+    await new Promise((resolve) => {
+      image.onload = resolve;
+      image.onerror = resolve;
+      image.src = item.source;
+      if (image.complete && image.naturalWidth) resolve();
+    });
+    const source = makeCanvas(image.naturalWidth || 1, image.naturalHeight || 1);
+    source.getContext('2d', { willReadFrequently: true }).drawImage(image, 0, 0);
+    pages.push({ ...item, source });
+  }
+  state.pages = pages;
+  state.activeId = snapshot.activeId;
+  if (!activePage() && pages.length) state.activeId = pages[pages.length - 1].id;
+  state.preview = false;
+  resetView();
+  renderAll();
+}
+
+async function undo() {
+  if (!undoStack.length) return;
+  redoStack.push(takeSnapshot());
+  const snapshot = undoStack.pop();
+  await restoreSnapshot(snapshot);
+  updateHistoryButtons();
+  setStatus('Perubahan diurungkan.');
+}
+
+async function redo() {
+  if (!redoStack.length) return;
+  undoStack.push(takeSnapshot());
+  const snapshot = redoStack.pop();
+  await restoreSnapshot(snapshot);
+  updateHistoryButtons();
+  setStatus('Perubahan diulang.');
+}
 
 const canvas = $('#canvas');
 const canvasCtx = canvas.getContext('2d');
@@ -166,6 +246,7 @@ function pageIndex(page) {
 async function addFiles(fileList) {
   const files = [...fileList].filter((file) => file.type.startsWith('image/'));
   if (!files.length) return;
+  if (state.pages.length) recordHistory();
   for (const file of files) {
     let bitmap;
     try {
@@ -340,6 +421,24 @@ function drawEditor() {
       const { dispW, dispH } = layoutCanvas(pc.width, pc.height, scale);
       applyCanvasTransform();
       canvasCtx.drawImage(pc, 0, 0, dispW, dispH);
+      if (state.showBoxes && page.ocrBoxes && page.ocrBoxes.length && page.ocrBoxSize) {
+        const sx = dispW / page.ocrBoxSize[0];
+        const sy = dispH / page.ocrBoxSize[1];
+        canvasCtx.save();
+        canvasCtx.strokeStyle = '#facc15';
+        canvasCtx.lineWidth = 1.5;
+        canvasCtx.fillStyle = 'rgba(250, 204, 21, .18)';
+        for (const box of page.ocrBoxes) {
+          if (!box) continue;
+          const x = box.x0 * sx;
+          const y = box.y0 * sy;
+          const w = (box.x1 - box.x0) * sx;
+          const h = (box.y1 - box.y0) * sy;
+          canvasCtx.fillRect(x, y, w, h);
+          canvasCtx.strokeRect(x, y, w, h);
+        }
+        canvasCtx.restore();
+      }
       setStatus(`Pratinjau halaman ${pageIndex(page) + 1}/${state.pages.length} · ${FILTER_LABELS[page.filter] || page.filter} · ${processed.width}×${processed.height} px`);
     } else {
       const { dispW, dispH } = layoutCanvas(480, 140, 1);
@@ -424,6 +523,7 @@ canvas.addEventListener('pointerdown', (event) => {
     });
   }
 
+  if (best >= 0) recordHistory();
   drag = best >= 0
     ? { type: 'corner', pageId: page.id, index: best }
     : { type: 'pan', clientX: event.clientX, clientY: event.clientY };
@@ -466,6 +566,7 @@ canvas.addEventListener('pointercancel', endDrag);
 function rotateActive(direction) {
   const page = activePage();
   if (!page) return;
+  recordHistory();
   const source = page.source;
   const rotated = makeCanvas(source.height, source.width);
   const ctx = rotated.getContext('2d', { willReadFrequently: true });
@@ -1131,6 +1232,8 @@ async function recognizePage(page, onProgress) {
     return {
       text: (result.data.text || '').trim(),
       words: (result.data.words || []).length,
+      boxes: (result.data.words || []).map((word) => word.bbox),
+      boxSize: [canvas.width, canvas.height],
     };
   } finally {
     URL.revokeObjectURL(imageUrl);
@@ -1158,6 +1261,8 @@ async function ocrAllPages() {
         });
         page.ocrText = result.text;
         page.ocrWords = result.words;
+        page.ocrBoxes = result.boxes;
+        page.ocrBoxSize = result.boxSize;
       } catch (error) {
         page.ocrText = `Gagal: ${error && error.message ? error.message : error}`;
         page.ocrWords = 0;
@@ -1347,6 +1452,57 @@ function exportDocx() {
   setStatus('Dokumen Word (.docx) siap.');
 }
 
+async function exportAllJpgZip() {
+  if (!state.pages.length) return;
+  const button = $('#btnExportZip');
+  button.disabled = true;
+  const title = ($('#docTitle').value.trim() || 'Dokumen').replace(/[\\/:*?"<>|]+/g, '-');
+  try {
+    const files = [];
+    for (let index = 0; index < state.pages.length; index++) {
+      setStatus(`Menyiapkan JPG ${index + 1}/${state.pages.length}…`);
+      await nextTick();
+      const data = processPage(state.pages[index], EXPORT_MAX_DIM);
+      if (!data) continue;
+      const processed = imageDataToCanvas(data);
+      const blob = await new Promise((resolve) => processed.toBlob(resolve, 'image/jpeg', 0.9));
+      files.push({
+        name: `halaman-${String(index + 1).padStart(2, '0')}.jpg`,
+        data: new Uint8Array(await blob.arrayBuffer()),
+      });
+    }
+    if (!files.length) {
+      setStatus('Tidak ada halaman yang bisa diekspor.');
+      return;
+    }
+    const zip = buildZip(files);
+    downloadBlob(new Blob([zip], { type: 'application/zip' }), `${title}-jpg.zip`);
+    setStatus(`${files.length} JPG berhasil dikemas ke ZIP.`);
+  } finally {
+    button.disabled = false;
+  }
+}
+
+let printPreviousPreview = null;
+
+function printDocument() {
+  if (!state.pages.length) return;
+  printPreviousPreview = state.preview;
+  state.preview = true;
+  resetView();
+  updateControls();
+  drawEditor();
+  setTimeout(() => window.print(), 120);
+}
+
+window.addEventListener('afterprint', () => {
+  if (printPreviousPreview === null) return;
+  state.preview = printPreviousPreview;
+  printPreviousPreview = null;
+  updateControls();
+  drawEditor();
+});
+
 // ---------------------------------------------------------------- kamera
 let cameraStream = null;
 let cameraTimer = null;
@@ -1481,6 +1637,12 @@ function updateControls() {
   $('#btnCopyText').disabled = !state.pages.some((page) => page.ocrText);
   $('#btnExportTxt').disabled = !state.pages.some((page) => page.ocrText);
   $('#btnExportDocx').disabled = !state.pages.some((page) => page.ocrText);
+  $('#btnPrint').disabled = state.pages.length === 0;
+  $('#btnExportZip').disabled = state.pages.length === 0;
+  const boxes = $('#btnBoxes');
+  boxes.disabled = !state.pages.some((page) => page.ocrBoxes && page.ocrBoxes.length);
+  boxes.classList.toggle('active-toggle', state.showBoxes && !boxes.disabled);
+  updateHistoryButtons();
   $('#btnOcrAll').disabled = state.pages.length === 0 || ocrRunning;
   for (const selector of ['#btnZoomIn', '#btnZoomOut', '#btnZoomFit', '#ocrLang']) {
     $(selector).disabled = !hasPage;
@@ -1552,6 +1714,7 @@ $('#pageList').addEventListener('click', (event) => {
   }
 
   const action = actionButton.dataset.act;
+  if (action === 'up' || action === 'down' || action === 'dup' || action === 'del') recordHistory();
   if (action === 'up' && index > 0) {
     [state.pages[index - 1], state.pages[index]] = [state.pages[index], state.pages[index - 1]];
   } else if (action === 'down' && index < state.pages.length - 1) {
@@ -1584,6 +1747,7 @@ $('#filterGroup').addEventListener('click', (event) => {
   const button = event.target.closest('button[data-filter]');
   const page = activePage();
   if (!button || !page) return;
+  recordHistory();
   page.filter = button.dataset.filter;
   updateControls();
   drawEditor();
@@ -1605,6 +1769,7 @@ $('#contrast').addEventListener('input', () => {
 });
 
 for (const selector of ['#brightness', '#contrast']) {
+  $(selector).addEventListener('pointerdown', () => { if (activePage()) recordHistory(); });
   $(selector).addEventListener('change', () => renderPageList());
 }
 
@@ -1621,6 +1786,7 @@ $('#btnRotateR').addEventListener('click', () => rotateActive(1));
 $('#btnResetCorners').addEventListener('click', () => {
   const page = activePage();
   if (!page) return;
+  recordHistory();
   page.corners = defaultCorners(page.source.width, page.source.height, 0.02);
   state.preview = false;
   renderAll();
@@ -1631,6 +1797,7 @@ $('#btnDetect').addEventListener('click', () => {
   if (!page) return;
   const detected = detectDocumentCorners(page.source);
   if (detected) {
+    recordHistory();
     page.corners = detected;
     state.preview = false;
     renderAll();
@@ -1638,6 +1805,10 @@ $('#btnDetect').addEventListener('click', () => {
     renderAll();
     setStatus('Tepi dokumen tidak terdeteksi otomatis. Atur sudut manual.');
   }
+});
+
+$('#chkShadow').addEventListener('click', () => {
+  if (activePage()) recordHistory();
 });
 
 $('#chkShadow').addEventListener('change', () => {
@@ -1682,6 +1853,72 @@ applyTheme((() => {
 
 $('#btnTheme').addEventListener('click', () => {
   applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+});
+
+$('#btnUndo').addEventListener('click', undo);
+$('#btnRedo').addEventListener('click', redo);
+$('#btnExportZip').addEventListener('click', exportAllJpgZip);
+$('#btnPrint').addEventListener('click', printDocument);
+
+$('#btnBoxes').addEventListener('click', () => {
+  if (!activePage()) return;
+  state.showBoxes = !state.showBoxes;
+  $('#btnBoxes').classList.toggle('active-toggle', state.showBoxes);
+  if (state.preview) drawEditor();
+  setStatus(state.showBoxes ? 'Kotak teks OCR ditampilkan.' : 'Kotak teks OCR disembunyikan.');
+});
+
+document.addEventListener('keydown', (event) => {
+  const target = event.target;
+  if (target instanceof HTMLInputElement || target instanceof HTMLSelectElement || target instanceof HTMLTextAreaElement) return;
+  const mod = event.ctrlKey || event.metaKey;
+
+  if (mod && event.key.toLowerCase() === 'z') {
+    event.preventDefault();
+    if (event.shiftKey) redo(); else undo();
+    return;
+  }
+  if (mod && event.key.toLowerCase() === 'y') {
+    event.preventDefault();
+    redo();
+    return;
+  }
+  if (mod && event.key.toLowerCase() === 'o') {
+    event.preventDefault();
+    $('#fileInput').click();
+    return;
+  }
+  if (mod && event.key.toLowerCase() === 'e') {
+    event.preventDefault();
+    exportPdf();
+    return;
+  }
+  if (mod && event.key.toLowerCase() === 'p') {
+    event.preventDefault();
+    printDocument();
+    return;
+  }
+  if (event.key === 'Delete' || event.key === 'Backspace') {
+    const page = activePage();
+    if (!page || $('#cameraModal').hidden === false) return;
+    event.preventDefault();
+    recordHistory();
+    const index = pageIndex(page);
+    state.pages.splice(index, 1);
+    const fallback = state.pages[Math.min(index, state.pages.length - 1)];
+    state.activeId = fallback ? fallback.id : null;
+    renderAll();
+    return;
+  }
+  if (event.key === '+' || event.key === '=') { setZoom(state.zoom * 1.25); return; }
+  if (event.key === '-') { setZoom(state.zoom / 1.25); return; }
+  if (event.key.toLowerCase() === 'f') { resetView(); return; }
+  if (event.key.toLowerCase() === 'v') { $('#btnToggleView').click(); return; }
+  if (/^[1-5]$/.test(event.key)) {
+    const buttons = document.querySelectorAll('#filterGroup .btn');
+    const button = buttons[Number(event.key) - 1];
+    if (button) button.click();
+  }
 });
 
 $('#btnCamera').addEventListener('click', openCamera);
@@ -1743,6 +1980,11 @@ window.camscan = {
   copyOcrText,
   setZoom,
   applyTheme,
+  historyInfo: () => ({ undo: undoStack.length, redo: redoStack.length }),
+  undo,
+  redo,
+  exportAllJpgZip,
+  printDocument,
   exportPdf,
   exportJpg,
 };

@@ -15,13 +15,15 @@ dependencies - just Python's standard library and plain HTML/CSS/JS.
 - OCR text recognition with [Tesseract.js](https://github.com/naptha/tesseract.js) (Indonesian + English, selectable), with progress, copy-to-clipboard, TXT and real DOCX export
 - Zoom and pan canvas (mouse wheel, buttons, drag) with fit-to-screen reset
 - Duplicate pages, dark mode (persisted), per-page filtering and reordering
-  - the OCR language data is downloaded once from the Tesseract CDN on first use (the rest of the app stays offline)
+- OCR language data is downloaded once from the Tesseract CDN on first use (the rest of the app stays offline)
 - Four-corner crop with live perspective correction (full homography, bilinear sampling)
 - Scan filters: Original, Magic color (auto white balance), Grayscale, Black & White (Otsu threshold), Sharpen
 - Shadow removal (illumination flattening)
 - Brightness and contrast sliders
 - Rotate pages, reorder, delete
-- Export multi-page PDF (A4) or the active page as JPG
+- Export multi-page PDF (A4) or the active page as JPG; batch-export all pages as a ZIP of JPGs
+- Print the processed document directly (A4 print stylesheet)
+- OCR word-box overlay on the preview, undo/redo, keyboard shortcuts (Ctrl+Z/Y/O/E/P, Delete, +/-, F, V, 1-5)
 - Responsive layout, works on desktop and phone browsers
 - Indonesian UI
 

@@ -14,13 +14,15 @@ dependency eksternal - cukup standard library Python dan HTML/CSS/JS biasa.
 - OCR teks dengan [Tesseract.js](https://github.com/naptha/tesseract.js) (Bahasa Indonesia + Inggris, bisa dipilih), lengkap dengan progress, salin ke clipboard, ekspor TXT dan DOCX asli
 - Zoom & geser canvas (scroll, tombol, drag) dengan tombol reset ke ukuran layar
 - Duplikat halaman, mode gelap (tersimpan di browser), filter dan urutan per halaman
-  - data bahasa OCR diunduh sekali dari CDN Tesseract saat pertama dipakai (sisa aplikasi tetap offline)
+- Data bahasa OCR diunduh sekali dari CDN Tesseract saat pertama dipakai (sisa aplikasi tetap offline)
 - Crop empat sudut dengan koreksi perspektif langsung (homografi penuh, sampling bilinear)
 - Filter scan: Asli, Magic (white balance otomatis), Grayscale, Hitam/Putih (threshold Otsu), Perjelas (sharpen)
 - Hapus bayangan (perataan pencahayaan)
 - Slider kecerahan dan kontras
 - Putar halaman, ubah urutan, hapus
-- Ekspor PDF multi-halaman (A4) atau halaman aktif sebagai JPG
+- Ekspor PDF multi-halaman (A4) atau halaman aktif sebagai JPG; ekspor semua halaman sekaligus sebagai ZIP berisi JPG
+- Cetak dokumen hasil scan langsung (stylesheet cetak A4)
+- Overlay kotak teks OCR di pratinjau, undo/redo, dan shortcut keyboard (Ctrl+Z/Y/O/E/P, Delete, +/−, F, V, 1–5)
 - Layout responsif, jalan di browser desktop maupun HP
 - UI berbahasa Indonesia
 

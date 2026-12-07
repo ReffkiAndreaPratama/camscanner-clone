@@ -684,6 +684,39 @@ button, input { font: inherit; }
   white-space: nowrap;
 }
 
+.btn.active-toggle {
+  background: var(--pop);
+  color: var(--ink);
+  box-shadow: var(--shadow-hard);
+}
+
+/* ============================================================ cetak */
+@media print {
+  @page { size: A4; margin: 12mm; }
+
+  html, body { height: auto; overflow: visible; background: #fff !important; }
+  body::before { display: none !important; }
+
+  .topbar, .sidebar, .toolbar, .footerbar, .modal, .stage-empty,
+  .engine-badge, #cameraOverlay { display: none !important; }
+
+  .layout { display: block; }
+  .editor, .stage { display: block; overflow: visible; padding: 0; background: #fff !important; }
+  .stage { background-image: none !important; }
+
+  #canvas {
+    display: block;
+    width: 100% !important;
+    height: auto !important;
+    max-width: 100%;
+    max-height: none !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    transform: none !important;
+    page-break-inside: avoid;
+  }
+}
+
 /* ============================================================ drag & drop */
 body.dropping::after {
   content: "Lepaskan gambar di sini";
