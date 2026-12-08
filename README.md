@@ -57,6 +57,13 @@ printed LAN URL on the phone, and use the "Ambil / Pilih Gambar" button.
 (Direct camera streaming needs HTTPS, so on the phone the button opens the
 camera app instead.)
 
+## Quick check
+
+Open the app and click **Coba Contoh** in the center area. A real document
+photo (a book page on a wooden table) is loaded, its corners are detected
+automatically, then click **Lihat hasil** to see the flattened, cleaned page.
+Use **Ekspor PDF** to save the result.
+
 ## Test
 
 ```powershell

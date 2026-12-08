@@ -944,7 +944,10 @@ function magicStretch(data, length) {
   }
   for (let i = 0; i < length; i += 4) {
     for (let c = 0; c < 3; c++) {
-      data[i + c] = clamp(((data[i + c] - low[c]) * 255) / Math.max(1, high[c] - low[c]), 0, 255);
+      // Kalau rentangnya nyaris nol (misal halaman sudah seragam 255),
+      // jangan diregangkan — kalau tidak semua piksel jadi hitam.
+      if (high[c] - low[c] < 12) continue;
+      data[i + c] = clamp(((data[i + c] - low[c]) * 255) / (high[c] - low[c]), 0, 255);
     }
   }
 }
@@ -954,7 +957,10 @@ function flattenShadows(values, width, height) {
   const background = boxBlurSeparable(values, width, height, radius);
   const out = new Float32Array(values.length);
   for (let p = 0; p < values.length; p++) {
-    out[p] = clamp((values[p] / Math.max(30, background[p])) * 235, 0, 255);
+    // Batasi gain supaya halaman terang tidak seluruhnya jenuh (clamp ke 255),
+    // jika tidak perenggan warna berikutnya bisa menghasilkan gambar hitam.
+    const gain = Math.min(1.45, 205 / Math.max(45, background[p]));
+    out[p] = Math.min(250, values[p] * gain);
   }
   return out;
 }
@@ -1698,6 +1704,16 @@ $('#fileInput').addEventListener('change', (event) => {
 $('#fileInputEmpty').addEventListener('change', (event) => {
   addFiles(event.target.files);
   event.target.value = '';
+});
+
+$('#btnSample').addEventListener('click', async () => {
+  try {
+    const blob = await (await fetch('dokumen-uji-asli.jpg')).blob();
+    await addFiles([new File([blob], 'dokumen-contoh.jpg', { type: 'image/jpeg' })]);
+    setStatus('Dokumen contoh dimuat. Sudut terdeteksi otomatis; klik "Lihat hasil" untuk memindai.');
+  } catch {
+    setStatus('Gagal memuat dokumen contoh.');
+  }
 });
 
 $('#pageList').addEventListener('click', (event) => {

@@ -55,6 +55,13 @@ Untuk memakai dari HP di jaringan yang sama, jalankan dengan `--host 0.0.0.0`,
 buka URL LAN yang tercetak di HP, lalu pakai tombol "Ambil / Pilih Gambar".
 (Kamera langsung butuh HTTPS, jadi di HP tombol itu membuka aplikasi kamera.)
 
+## Coba cepat
+
+Buka aplikasi, lalu klik **Coba Contoh** di area tengah. Foto dokumen asli
+(halaman buku di atas meja) akan dimuat, sudutnya terdeteksi otomatis, lalu
+klik **Lihat hasil** untuk melihat dokumen yang sudah diratakan dan dibersihkan.
+Lanjutkan ke **Ekspor PDF** untuk menyimpan hasilnya.
+
 ## Alur pemakaian
 
 1. Tambahkan satu atau beberapa gambar halaman.
